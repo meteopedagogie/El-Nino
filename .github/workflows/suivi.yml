@@ -19,13 +19,16 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install requests numpy netCDF4
+      - run: pip install requests numpy netCDF4 matplotlib
       - name: Telecharger les nouveaux jours
         run: python oisst_zone.py --zone nino34 --debut 2026-12-01 --sortie donnees/nino34.csv --excel
+      - name: Dessiner la courbe et la carte
+        if: always()
+        run: python images.py
       - name: Enregistrer
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add donnees
+          git add donnees images
           git diff --cached --quiet || (git commit -m "Mise a jour Nino 3.4" && git push)
