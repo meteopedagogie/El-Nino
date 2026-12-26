@@ -1,0 +1,31 @@
+name: Suivi journalier Nino 3.4
+
+on:
+  schedule:
+    - cron: "40 16 * * *"   # chaque jour a 16 h 40 UTC (11 h 40 a Lima)
+  workflow_dispatch:         # bouton "Run workflow" pour lancer a la main
+
+permissions:
+  contents: write
+
+concurrency: suivi
+
+jobs:
+  mise-a-jour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy netCDF4
+      - name: Telecharger les nouveaux jours
+        run: python oisst_zone.py --zone nino34 --debut 2026-12-01 --sortie donnees/nino34.csv --excel
+      - name: Enregistrer
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add donnees
+          git diff --cached --quiet || (git commit -m "Mise a jour Nino 3.4" && git push)
