@@ -28,9 +28,15 @@ jobs:
       - name: Indice mensuel ICEN (Perou)
         continue-on-error: true
         run: python icen.py
+      - name: Indices relatifs officiels (NOAA CPC)
+        continue-on-error: true
+        run: python cpc.py
       - name: Dessiner la courbe et la carte
         if: always()
         run: python images.py
+      - name: Dessiner les indices relatifs
+        if: always()
+        run: python images_roni.py
       - name: Enregistrer
         if: always()
         run: |

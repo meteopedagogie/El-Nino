@@ -22,12 +22,36 @@ Chaque mois, l'indice officiel du Pérou (ICEN) :
 
 ![Indice ICEN](images/icen.png)
 
+## Indice relatif (RONI)
+
+L'anomalie de la zone Niño 3.4, moins celle de l'ensemble des mers tropicales.
+
+Chaque semaine (NOAA) :
+
+![Indice relatif hebdomadaire](images/roni_hebdo_fr.png)
+
+![Indice relatif hebdomadaire (español)](images/roni_hebdo_es.png)
+
+Chaque mois, l'indice officiel de la NOAA :
+
+![RONI depuis 1950](images/roni_fr.png)
+
+![RONI depuis 1950 (español)](images/roni_es.png)
+
+Chaque jour (calcul météopédagogie d'après la méthode de la NOAA, non officiel) :
+
+![Indice classique et indice relatif](images/roni_quotidien_fr.png)
+
+![Indice classique et indice relatif (español)](images/roni_quotidien_es.png)
+
 ## Données
 
 - `donnees/nino34.csv` : pour Python
 - `donnees/nino34_excel.csv` : pour Excel en français
 - `donnees/nino12.csv` et `donnees/nino12_excel.csv` : zone Niño 1+2, chaque jour depuis 1982
 - `donnees/icen.csv` : indice ICEN, chaque mois depuis 1950
+- `donnees/roni.csv` : RONI officiel depuis 1950 ; `donnees/relatif_hebdo.csv` : version hebdomadaire depuis 1981
+- `donnees/nino34_relatif.csv` : indice relatif quotidien depuis 1982 (calculé ici)
 - `oisst_zone.py` : récupère les données
 - `images.py` : dessine la courbe et la carte
 
