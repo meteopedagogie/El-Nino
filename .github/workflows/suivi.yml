@@ -1,34 +1,17 @@
-name: Suivi journalier Nino 3.4
-
+name: essai
 on:
-  schedule:
-    - cron: "40 16 * * *"   # chaque jour a 16 h 40 UTC (11 h 40 a Lima)
-  workflow_dispatch:         # bouton "Run workflow" pour lancer a la main
-
+  push:
+    branches: [essai-noaa]
 permissions:
   contents: write
-
-concurrency: suivi
-
 jobs:
-  mise-a-jour:
+  t:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: pip install requests numpy netCDF4 matplotlib
-      - name: Telecharger les nouveaux jours
-        run: python oisst_zone.py --zone nino34 --debut 2026-12-01 --sortie donnees/nino34.csv --excel
-      - name: Dessiner la courbe et la carte
-        if: always()
-        run: python images.py
-      - name: Enregistrer
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add donnees images
-          git diff --cached --quiet || (git commit -m "Mise a jour Nino 3.4" && git push)
+      - run: pip -q install requests numpy netCDF4
+      - run: |
+          python hist12.py
+          python oisst_zone.py --zone nino12 --debut 2026-11-15 --sortie donnees/nino12.csv --excel
+          git config user.name bot && git config user.email bot@x && git add donnees && git commit -qm "serie nino12" && git push -q
