@@ -33,30 +33,30 @@ def nombre(x, n=1, signe=False):
     return (f"{x:+.{n}f}" if signe else f"{x:.{n}f}").replace(".", ",").replace("-", "−")
 
 
-def habillage(fig, titre, sous_titre):
+def habillage(fig, titre, sous_titre, source=SOURCE):
     fig.text(.03, .925, titre, fontsize=25, fontweight="bold", color=NOIR)
     fig.text(.03, .872, sous_titre, fontsize=16, color=GRIS)
-    for y, t in ((.062, SOURCE), (.027, SIGNATURE)):
+    for y, t in ((.062, source), (.027, SIGNATURE)):
         fig.text(.97, y, t, ha="right", fontsize=15, fontweight="bold", color=NOIR)
 
 
-def lire():
-    with open("donnees/nino34.csv", encoding="utf-8") as f:
-        return {dt.date.fromisoformat(r["date"]): (float(r["sst_nino34"]), float(r["anom_zone"]), r["statut"])
-                for r in csv.DictReader(f) if r["sst_nino34"] and r["anom_zone"]}
+def lire(zone="nino34"):
+    with open(f"donnees/{zone}.csv", encoding="utf-8") as f:
+        return {dt.date.fromisoformat(r["date"]): (float(r[f"sst_{zone}"]), float(r["anom_zone"]), r["statut"])
+                for r in csv.DictReader(f) if r[f"sst_{zone}"] and r["anom_zone"]}
 
 
-def courbe(D):
+def courbe(D, nom="Niño 3.4", fichier="courbe", titre="El Niño 2026-27 face aux épisodes de 1982, 1997 et 2015"):
     """Épisodes alignés de janvier (année 1) à juin (année 2)."""
     dernier = max(D)
     fig = plt.figure(figsize=(16, 9), dpi=120, facecolor="white")
     ax = fig.add_axes([.055, .17, .915, .65])
     ax.axhline(0, color="#888", lw=1.2, zorder=2)
-    haut = 0
+    haut, bas = 0, -2
     for an, c, w in ((1982, "#2a78d6", 2), (1997, "#1b9e77", 2), (2015, "#8a5cd1", 2), (2026, "#e34a1c", 4)):
         S = [((d - dt.date(an, 1, 1)).days, *D[d][1:]) for d in sorted(D)
              if dt.date(an, 1, 1) <= d <= dt.date(an + 1, 6, 30)]
-        haut = max(haut, max(s[1] for s in S))
+        haut, bas = max(haut, max(s[1] for s in S)), min(bas, int(np.floor(min(s[1] for s in S))))
         ax.plot([s[0] for s in S], [s[1] for s in S], color=c, lw=w, zorder=5 if an == 2026 else 3,
                 label=f"{an}-{(an + 1) % 100:02d}", solid_capstyle="round")
         if an == 2026:
@@ -72,10 +72,10 @@ def courbe(D):
     for x, t in ((debuts[12] / 2, "1re année"), ((debuts[12] + debuts[18]) / 2, "Année suivante")):
         ax.text(x, -.105, t, transform=ax.get_xaxis_transform(), ha="center", fontsize=14, color=GRIS)
     top = max(4, int(np.ceil(haut + .2)))
-    ax.set_ylim(-2, top)
-    ax.set_yticks(range(-2, top + 1))
+    ax.set_ylim(bas, top)
+    ax.set_yticks(range(bas, top + 1))
     ax.set_yticklabels([("0" if v == 0 else f"{v:+d}".replace("-", "−")) + (" °C" if v == top else "")
-                        for v in range(-2, top + 1)])
+                        for v in range(bas, top + 1)])
     ax.grid(axis="y", color="#e3e3e3")
     ax.set_axisbelow(True)
     ax.tick_params(length=0, labelsize=14, colors="#555", pad=8)
@@ -84,9 +84,41 @@ def courbe(D):
     h, l = ax.get_legend_handles_labels()
     leg = ax.legend(h[::-1], l[::-1], loc="upper left", frameon=False, fontsize=16, handlelength=1.6)
     leg.get_texts()[0].set_fontweight("bold")
-    habillage(fig, "El Niño 2026-27 face aux épisodes de 1982, 1997 et 2015",
-              f"Anomalie quotidienne de la température de la mer, zone Niño 3.4 (réf. 1991-2020), au {date_fr(dernier)}")
-    fig.savefig("images/courbe.png")
+    habillage(fig, titre,
+              f"Anomalie quotidienne de la température de la mer, zone {nom} (réf. 1991-2020), au {date_fr(dernier)}")
+    fig.savefig(f"images/{fichier}.png")
+    plt.close(fig)
+
+
+def icen():
+    """Indice Costero El Niño, officiel au Pérou : moyenne sur trois mois, depuis 1950."""
+    with open("donnees/icen.csv", encoding="utf-8") as f:
+        S = [(int(r["annee"]) + (int(r["mois"]) - .5) / 12, float(r["icen"]), int(r["annee"]), int(r["mois"])) for r in csv.DictReader(f)]
+    x, y = np.array([s[0] for s in S]), np.array([s[1] for s in S])
+    fig = plt.figure(figsize=(16, 9), dpi=120, facecolor="white")
+    ax = fig.add_axes([.055, .17, .915, .65])
+    ax.fill_between(x, y, 0, where=y >= 0, interpolate=True, color="#e34a1c", lw=0)
+    ax.fill_between(x, y, 0, where=y <= 0, interpolate=True, color="#4a90c9", lw=0)
+    ax.axhline(0, color="#888", lw=1.2)
+    # le mois le plus fort de chacun des grands épisodes, puis le dernier mois connu
+    reperes = [max((s for s in S if a <= s[2] <= a + 1), key=lambda s: s[1]) for a in (1972, 1982, 1997, 2015, 2023)]
+    for s in [*reperes, S[-1]]:
+        fin = s is S[-1]
+        ax.annotate(f"{MOIS[s[3] - 1]} {s[2]}\n{nombre(s[1], 2, True)}", s[:2], xytext=(0, 8), textcoords="offset points", ha="right" if fin else "center",
+                    va="bottom", fontsize=17 if fin else 14, fontweight="bold" if fin else "normal", color=NOIR, linespacing=1.25)
+    haut, bas = int(np.ceil(y.max() + .7)), int(np.floor(y.min()))
+    ax.set_xlim(1950, S[-1][0] + 1)
+    ax.set_ylim(bas, haut)
+    ax.set_xticks(range(1950, S[-1][2] + 1, 10))
+    ax.set_yticks(range(bas, haut + 1), [("0" if v == 0 else f"{v:+d}".replace("-", "−")) + (" °C" if v == haut else "") for v in range(bas, haut + 1)])
+    ax.grid(axis="y", color="#e3e3e3")
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0, labelsize=14, colors="#555", pad=8)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    habillage(fig, "El Niño côtier : l'indice officiel du Pérou depuis 1950",
+              f"ICEN, anomalie de la zone Niño 1+2 en moyenne sur trois mois, jusqu'à {MOIS[S[-1][3] - 1]} {S[-1][2]}", "Source : IGP / ENFEN (données NOAA ERSSTv5)")
+    fig.savefig("images/icen.png")
     plt.close(fig)
 
 
@@ -163,4 +195,6 @@ if __name__ == "__main__":
     os.makedirs("images", exist_ok=True)
     donnees = lire()
     courbe(donnees)
+    courbe(lire("nino12"), "Niño 1+2", "courbe_nino12", "El Niño côtier 2026-27 face aux épisodes de 1982, 1997 et 2015")
+    icen()
     carte(donnees)

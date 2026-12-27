@@ -1,4 +1,4 @@
-name: Suivi journalier Nino 3.4
+name: Suivi journalier El Nino
 
 on:
   schedule:
@@ -22,6 +22,12 @@ jobs:
       - run: pip install requests numpy netCDF4 matplotlib
       - name: Telecharger les nouveaux jours
         run: python oisst_zone.py --zone nino34 --debut 2026-12-01 --sortie donnees/nino34.csv --excel
+      - name: Completer la zone Nino 1+2
+        if: always()
+        run: python oisst_zone.py --zone nino12 --debut 2026-12-01 --sortie donnees/nino12.csv --excel
+      - name: Indice mensuel ICEN (Perou)
+        continue-on-error: true
+        run: python icen.py
       - name: Dessiner la courbe et la carte
         if: always()
         run: python images.py
@@ -31,4 +37,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add donnees images
-          git diff --cached --quiet || (git commit -m "Mise a jour Nino 3.4" && git push)
+          git diff --cached --quiet || (git commit -m "Mise a jour El Nino" && git push)
