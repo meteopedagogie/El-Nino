@@ -61,7 +61,7 @@ def courbe(D, nom="Niño 3.4", fichier="courbe", titre="El Niño 2026-27 face au
                 label=f"{an}-{(an + 1) % 100:02d}", solid_capstyle="round")
         if an == 2026:
             ax.plot(S[-1][0], S[-1][1], "o", ms=12, color=c, mec="white", mew=2, zorder=6)
-            ax.annotate(f"{nombre(S[-1][1], 1, True)} °C", S[-1][:2], xytext=(16, 0), va="center",
+            ax.annotate(f"{nombre(S[-1][1], 2, True)} °C", S[-1][:2], xytext=(16, 0), va="center",
                         textcoords="offset points", fontsize=20, fontweight="bold", color=NOIR, zorder=7,
                         bbox=dict(fc="white", ec="none", pad=3))
     debuts = [(dt.date(2026 + m // 12, m % 12 + 1, 1) - dt.date(2026, 1, 1)).days for m in range(19)]
@@ -121,7 +121,7 @@ def episode(D, langue):
     bas.axhline(0, color="#777", lw=2, ls=(0, (5, 3)))
     bas.fill_between(x, 0, ano, color=rouge, alpha=.13, lw=0)
     bas.plot(x, ano, color=rouge, lw=4, solid_capstyle="round")
-    for ax, y, c, t in ((haut, tsm[-1], bleu, f"{nombre(tsm[-1])} °C"), (bas, ano[-1], rouge, f"{nombre(ano[-1], 1, True)} °C")):
+    for ax, y, c, t in ((haut, tsm[-1], bleu, f"{nombre(tsm[-1], 2)} °C"), (bas, ano[-1], rouge, f"{nombre(ano[-1], 2, True)} °C")):
         ax.plot(x[-1], y, "o", ms=12, color=c, mec="white", mew=2, zorder=6)
         ax.annotate(t, (x[-1], y), xytext=(16, 0), textcoords="offset points", va="center", fontsize=20, fontweight="bold", color=c)
     k = (dt.date(2027, 4, 14) - debut).days
@@ -233,7 +233,7 @@ def carte(D):
     ax.add_collection(PolyCollection([np.array(p) for p in json.load(open("carto/terres.json"))],
                                      facecolor="#dcdcd6", edgecolor="#777", linewidth=.7, zorder=3))
     ax.add_patch(plt.Rectangle((190, -5), 50, 10, fill=False, ec=NOIR, lw=2.5, zorder=5))
-    ax.text(191, 6, f"Niño 3.4 : {nombre(D[dernier][1], 1, True)} °C", fontsize=19, fontweight="bold", color=NOIR, zorder=6,
+    ax.text(191, 6, f"Niño 3.4 : {nombre(D[dernier][1], 2, True)} °C", fontsize=19, fontweight="bold", color=NOIR, zorder=6,
             bbox=dict(fc="white", ec="none", alpha=.85, pad=4), va="bottom")
     for x, y, t in ((134, -25, "Australie"), (285.5, -9, "Pérou"), (257.5, 24, "Mexique")):
         ax.text(x, y, t, fontsize=14, color="#444", ha="center", va="center", zorder=6)
