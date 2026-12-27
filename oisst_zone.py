@@ -71,6 +71,12 @@ def masque(boites, lat, lon):
     return m
 
 
+def masque_tropiques(lat, lon):
+    """Tropiques (20°S-20°N), une maille par degré : même échantillon que l'historique depuis 1982."""
+    pas = (np.abs(lat % 1 - .125) < .01)[:, None] & (np.abs(lon % 1 - .125) < .01)[None, :]
+    return masque(ZONES["tropiques"], lat, lon) & pas
+
+
 def moyenne(sst, m, poids):
     """Moyenne pondérée par le cosinus de la latitude, terres exclues."""
     ok = m & ~np.ma.getmaskarray(sst)
@@ -117,7 +123,7 @@ def lire_jour(contenu, nom, boites):
         sst = np.ma.masked_invalid(np.ma.squeeze(nc["sst"][:]).astype("f8"))
     poids = np.repeat(np.cos(np.radians(lat))[:, None], lon.size, axis=1)
     return (moyenne(sst, masque(boites, lat, lon), poids),
-            moyenne(sst, masque(ZONES["tropiques"], lat, lon), poids))
+            moyenne(sst, masque_tropiques(lat, lon), poids))
 
 
 def climatologie(donnees, col):
