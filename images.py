@@ -90,6 +90,70 @@ def courbe(D, nom="Niño 3.4", fichier="courbe", titre="El Niño 2026-27 face au
     plt.close(fig)
 
 
+TEXTES = {
+    "fr": dict(mois=MOIS, titre="El Niño côtier 2026-27 : température de la mer et anomalie",
+               sous="Zone Niño 1+2, devant le Pérou et l'Équateur, valeurs quotidiennes au {}", date=date_fr,
+               tsm="Température de la mer", normale="Normale 1991-2020", anomalie="Anomalie (écart à la normale)",
+               source=SOURCE, signature=SIGNATURE),
+    "es": dict(mois="enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(),
+               titre="El Niño costero 2026-27: temperatura del mar y anomalía",
+               sous="Región Niño 1+2, frente a Perú y Ecuador, valores diarios al {}",
+               date=lambda d: f"{d.day} de {TEXTES['es']['mois'][d.month - 1]} de {d.year}",
+               tsm="Temperatura del mar", normale="Normal 1991-2020", anomalie="Anomalía (diferencia con la normal)",
+               source="Fuente: NOAA OISST v2.1", signature="Realización: @MeteoPedagogie"),
+}
+
+
+def episode(D, langue):
+    """Épisode 2026-27, zone Niño 1+2 : température (avec la normale, prolongée jusqu'à la fin) au-dessus, anomalie au-dessous."""
+    T, bleu, rouge = TEXTES[langue], "#1f5fa8", "#e34a1c"
+    debut, fin = dt.date(2026, 1, 1), dt.date(2027, 6, 30)
+    J = [d for d in sorted(D) if debut <= d <= fin]
+    x, tsm, ano = [(d - debut).days for d in J], np.array([D[d][0] for d in J]), np.array([D[d][1] for d in J])
+    N = {(d.month, d.day): D[d][0] - D[d][1] for d in D if d.year == 2025}
+    tous = range((fin - debut).days + 1)
+    norm = np.array([N[(debut + dt.timedelta(i)).month, (debut + dt.timedelta(i)).day] for i in tous])
+    fig = plt.figure(figsize=(16, 9), dpi=120, facecolor="white")
+    haut, bas = fig.add_axes([.06, .475, .91, .325]), fig.add_axes([.06, .165, .91, .235])
+    haut.fill_between(x, norm[x], tsm, color=rouge, alpha=.13, lw=0)
+    haut.plot(tous, norm, color="#777", lw=2, ls=(0, (5, 3)))
+    haut.plot(x, tsm, color=bleu, lw=4, solid_capstyle="round")
+    bas.axhline(0, color="#777", lw=2, ls=(0, (5, 3)))
+    bas.fill_between(x, 0, ano, color=rouge, alpha=.13, lw=0)
+    bas.plot(x, ano, color=rouge, lw=4, solid_capstyle="round")
+    for ax, y, c, t in ((haut, tsm[-1], bleu, f"{nombre(tsm[-1])} °C"), (bas, ano[-1], rouge, f"{nombre(ano[-1], 1, True)} °C")):
+        ax.plot(x[-1], y, "o", ms=12, color=c, mec="white", mew=2, zorder=6)
+        ax.annotate(t, (x[-1], y), xytext=(16, 0), textcoords="offset points", va="center", fontsize=20, fontweight="bold", color=c)
+    k = (dt.date(2027, 4, 14) - debut).days
+    haut.annotate(T["normale"], (k, norm[k]), xytext=(6, 8), textcoords="offset points", ha="left", va="bottom", fontsize=15, color="#555")
+    bornes = [(dt.date(2026 + m // 12, m % 12 + 1, 1) - debut).days for m in range(19)]
+    for ax, t, c in ((haut, T["tsm"], bleu), (bas, T["anomalie"], rouge)):
+        ax.text(0, 1.045, t, transform=ax.transAxes, fontsize=17, fontweight="bold", color=c, va="bottom")
+        ax.set_xlim(0, bornes[-1])
+        ax.set_xticks([])
+        ax.axvline(bornes[12], color="#bbb", lw=1.2, ls=(0, (4, 3)), zorder=1)
+        ax.grid(axis="y", color="#e3e3e3")
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0, labelsize=14, colors="#555", pad=8)
+        for s in ax.spines.values():
+            s.set_visible(False)
+    lo, hi = int(np.floor(min(norm.min(), tsm.min()))), int(np.ceil(max(norm.max(), tsm.max())))
+    haut.set_ylim(lo, hi + .3)
+    haut.set_yticks(range(lo + lo % 2, hi + 1, 2), [f"{v} °C" for v in range(lo + lo % 2, hi + 1, 2)])
+    lo, hi = min(-1, int(np.floor(ano.min()))), int(np.ceil(ano.max()))
+    bas.set_ylim(lo - .1, hi + .2)
+    bas.set_yticks(range(0, hi + 1, 2), [("0" if v == 0 else f"+{v}") + " °C" for v in range(0, hi + 1, 2)])
+    bas.set_xticks([(a + b) / 2 for a, b in zip(bornes, bornes[1:])], [m[:1].upper() for m in (T["mois"] * 2)[:18]])
+    for a, t in ((bornes[12] / 2, "2026"), ((bornes[12] + bornes[18]) / 2, "2027")):
+        bas.text(a, -.31, t, transform=bas.get_xaxis_transform(), ha="center", fontsize=15, fontweight="bold", color=GRIS)
+    fig.text(.03, .925, T["titre"], fontsize=25, fontweight="bold", color=NOIR)
+    fig.text(.03, .878, T["sous"].format(T["date"](J[-1])), fontsize=16, color=GRIS)
+    for y, t in ((.05, T["source"]), (.018, T["signature"])):
+        fig.text(.97, y, t, ha="right", fontsize=15, fontweight="bold", color=NOIR)
+    fig.savefig(f"images/episode_nino12_{langue}.png")
+    plt.close(fig)
+
+
 def icen():
     """Indice Costero El Niño, officiel au Pérou : moyenne sur trois mois, depuis 1950."""
     with open("donnees/icen.csv", encoding="utf-8") as f:
@@ -196,5 +260,7 @@ if __name__ == "__main__":
     donnees = lire()
     courbe(donnees)
     courbe(lire("nino12"), "Niño 1+2", "courbe_nino12", "El Niño côtier 2026-27 face aux épisodes de 1982, 1997 et 2015")
+    for langue in TEXTES:
+        episode(lire("nino12"), langue)
     icen()
     carte(donnees)

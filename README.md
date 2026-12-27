@@ -12,6 +12,12 @@ Chaque jour :
 
 ![Courbe Niño 1+2](images/courbe_nino12.png)
 
+Température de la mer et anomalie, en français puis en espagnol :
+
+![Température et anomalie](images/episode_nino12_fr.png)
+
+![Temperatura y anomalía](images/episode_nino12_es.png)
+
 Chaque mois, l'indice officiel du Pérou (ICEN) :
 
 ![Indice ICEN](images/icen.png)
