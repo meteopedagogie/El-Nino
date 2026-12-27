@@ -13,5 +13,5 @@ jobs:
       - run: pip -q install requests numpy netCDF4
       - run: |
           python hist12.py
-          python oisst_zone.py --zone nino12 --debut 2026-11-15 --sortie donnees/nino12.csv --excel
+          python oisst_zone.py --zone nino12 --debut 2020 --sortie donnees/nino12.csv --excel
           git config user.name bot && git config user.email bot@x && git add donnees && git commit -qm "serie nino12" && git push -q
