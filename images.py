@@ -12,6 +12,7 @@ import numpy as np
 from matplotlib import font_manager as fm
 from matplotlib.collections import PolyCollection
 from matplotlib.colors import BoundaryNorm, ListedColormap
+from signature import signer
 from netCDF4 import Dataset
 
 from oisst_zone import fichiers_du_mois, telecharger, URL
@@ -36,8 +37,8 @@ def nombre(x, n=1, signe=False):
 def habillage(fig, titre, sous_titre, source=SOURCE):
     fig.text(.03, .925, titre, fontsize=25, fontweight="bold", color=NOIR)
     fig.text(.03, .872, sous_titre, fontsize=16, color=GRIS)
-    for y, t in ((.062, source), (.027, SIGNATURE)):
-        fig.text(.97, y, t, ha="right", fontsize=15, fontweight="bold", color=NOIR)
+    fig.text(.97, .062, source, ha="right", fontsize=15, fontweight="bold", color=NOIR)
+    signer(fig, .97, .027, SIGNATURE, ha="right", fontsize=15, fontweight="bold", color=NOIR)
 
 
 def lire(zone="nino34"):
@@ -148,8 +149,8 @@ def episode(D, langue):
         bas.text(a, -.31, t, transform=bas.get_xaxis_transform(), ha="center", fontsize=15, fontweight="bold", color=GRIS)
     fig.text(.03, .925, T["titre"], fontsize=25, fontweight="bold", color=NOIR)
     fig.text(.03, .878, T["sous"].format(T["date"](J[-1])), fontsize=16, color=GRIS)
-    for y, t in ((.05, T["source"]), (.018, T["signature"])):
-        fig.text(.97, y, t, ha="right", fontsize=15, fontweight="bold", color=NOIR)
+    fig.text(.97, .05, T["source"], ha="right", fontsize=15, fontweight="bold", color=NOIR)
+    signer(fig, .97, .018, T["signature"], ha="right", fontsize=15, fontweight="bold", color=NOIR)
     fig.savefig(f"images/episode_nino12_{langue}.png")
     plt.close(fig)
 
