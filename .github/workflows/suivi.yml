@@ -10,7 +10,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - run: pip -q install requests numpy netCDF4
       - run: |
-          python hist12.py
-          git config user.name bot && git config user.email bot@x && git add donnees && git commit -qm "serie nino12" && git push -q
+          curl -fsS https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt -o donnees/Rnino34.ascii.txt
+          git config user.name bot && git config user.email bot@x && git add donnees && git commit -qm "mensuel" && git push -q
