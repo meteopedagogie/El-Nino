@@ -37,6 +37,9 @@ jobs:
       - name: Dessiner les indices relatifs
         if: always()
         run: python images_roni.py
+      - name: Estimer le trimestre en cours
+        if: always()
+        run: python estimation.py
       - name: Enregistrer
         if: always()
         run: |

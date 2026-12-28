@@ -26,6 +26,12 @@ Chaque mois, l'indice officiel du Pérou (ICEN) :
 
 L'anomalie de la zone Niño 3.4, moins celle de l'ensemble des mers tropicales.
 
+Le prochain RONI, estimé chaque jour face aux records du même trimestre (calcul de la page, non officiel) :
+
+![Estimation du prochain RONI](images/roni_estimation_fr.png)
+
+![Estimation du prochain RONI (español)](images/roni_estimation_es.png)
+
 Chaque semaine (NOAA) :
 
 ![Indice relatif hebdomadaire](images/roni_hebdo_fr.png)
@@ -51,6 +57,7 @@ Chaque jour (calcul météopédagogie d'après la méthode de la NOAA, non offic
 - `donnees/nino12.csv` et `donnees/nino12_excel.csv` : zone Niño 1+2, chaque jour depuis 1982
 - `donnees/icen.csv` : indice ICEN, chaque mois depuis 1950
 - `donnees/roni.csv` : RONI officiel depuis 1950 ; `donnees/relatif_hebdo.csv` : version hebdomadaire depuis 1981
+- `donnees/estimation_roni.csv` : estimation du prochain RONI, jour après jour
 - `donnees/nino34_relatif.csv` : indice relatif quotidien depuis 1982 (calculé ici)
 - `oisst_zone.py` : récupère les données
 - `images.py` : dessine la courbe et la carte
