@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Estimation quotidienne du prochain RONI, face aux records du même trimestre (calcul de la page, non officiel).
 
-Estimation = dernier RONI officiel + variation de notre série quotidienne entre ce trimestre et le suivant.
-Les jours manquants gardent le niveau des cinq derniers jours connus. La marge (2 écarts types) vient du même calcul refait
-sur chaque année depuis 1982, avec le même nombre de jours connus.
+Les mois déjà publiés par la NOAA sont repris tels quels. Le mois en cours vient de notre série quotidienne, corrigée de 75 %
+de son écart moyen avec la NOAA sur les trois mois précédents ; les jours manquants gardent le niveau des cinq derniers jours connus.
+La marge (2 écarts types) vient du même calcul refait sur chaque année depuis 1982, avec le même nombre de jours connus.
 """
 import calendar
 import csv
@@ -39,16 +39,15 @@ def mois(V, a, m, fin):
     return (sum(connus) + (len(jours) - len(connus)) * (np.mean(niveau) if niveau else 0)) / len(jours)
 
 
-def trimestre(V, a, m, fin):
-    x = [mois(V, *decale(a, m, k), fin) for k in (-1, 0, 1)]
-    return None if None in x else float(np.mean(x))
-
-
-def estime(V, R, a, m, fin):
-    """RONI estimé du trimestre centré sur (a, m), avec les données connues au jour « fin »."""
-    p = decale(a, m, -1)
-    x, y = trimestre(V, a, m, fin), trimestre(V, *p, fin)
-    return None if None in (x, y) or p not in R else R[p] + x - y
+def estime(V, M, a, m, fin, n=3, poids=.75):
+    """RONI estimé du trimestre centré sur (a, m) : deux mois officiels, puis le dernier calculé avec les données connues au jour « fin »."""
+    d = decale(a, m, 1)
+    avant = [decale(*d, -k) for k in range(1, n + 1)]
+    x, notres = mois(V, *d, fin), [mois(V, *p, fin) for p in avant]
+    if x is None or None in notres or any(p not in M for p in avant):
+        return None
+    ecart = np.mean([M[p] - q for p, q in zip(avant, notres)])
+    return float((M[avant[0]] + M[avant[1]] + x + poids * ecart) / 3)
 
 
 def periode(a, m):
@@ -59,14 +58,16 @@ def calcul():
     V = {d: v[1] for d, v in relatif().items()}
     with open("donnees/roni.csv", encoding="utf-8") as f:
         R = {(int(r["annee"]), int(r["mois_central"])): float(r["roni"]) for r in csv.DictReader(f)}
+    with open("donnees/roni_mensuel.csv", encoding="utf-8") as f:
+        M = {(int(r["annee"]), int(r["mois"])): float(r["anomalie_relative"]) for r in csv.DictReader(f)}
     fin, (a, m) = max(V), decale(*max(R), 1)
-    e, ecarts = estime(V, R, a, m, fin), []
+    e, ecarts = estime(V, M, a, m, fin), []
     da, dm = decale(a, m, 1)
     reste = (dt.date(da, dm, calendar.monthrange(da, dm)[1]) - fin).days  # jours encore inconnus du trimestre
     for y in range(1982, a):
         ya, ym = decale(y, m, 1)
         f = dt.date(ya, ym, calendar.monthrange(ya, ym)[1]) - dt.timedelta(max(reste, 0))
-        if (y, m) in R and decale(y, m, -2) >= (1982, 1) and (g := estime(V, R, y, m, f)) is not None:
+        if (y, m) in R and decale(y, m, -2) >= (1982, 1) and (g := estime(V, M, y, m, f)) is not None:
             ecarts.append(g - R[y, m])
     ecarts = np.array(ecarts)
     return R, a, m, fin, e, 2 * float(np.sqrt(np.mean(ecarts ** 2))), ecarts

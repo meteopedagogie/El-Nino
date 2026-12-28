@@ -57,6 +57,7 @@ Chaque jour (calcul météopédagogie d'après la méthode de la NOAA, non offic
 - `donnees/nino12.csv` et `donnees/nino12_excel.csv` : zone Niño 1+2, chaque jour depuis 1982
 - `donnees/icen.csv` : indice ICEN, chaque mois depuis 1950
 - `donnees/roni.csv` : RONI officiel depuis 1950 ; `donnees/relatif_hebdo.csv` : version hebdomadaire depuis 1981
+- `donnees/roni_mensuel.csv` : indice relatif officiel, mois par mois
 - `donnees/estimation_roni.csv` : estimation du prochain RONI, jour après jour
 - `donnees/nino34_relatif.csv` : indice relatif quotidien depuis 1982 (calculé ici)
 - `oisst_zone.py` : récupère les données
