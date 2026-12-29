@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from images import GRIS, NOIR, TEXTES, nombre
+from signature import signer
 
 T = {
     "fr": dict(h_titre="El Niño 2026-27 : l'indice relatif face à 1982, 1997 et 2015",
@@ -46,8 +47,8 @@ def cadre(langue, titre, sous, source):
         s.set_visible(False)
     fig.text(.03, .925, titre, fontsize=25, fontweight="bold", color=NOIR)
     fig.text(.03, .872, sous, fontsize=16, color=GRIS)
-    for y, t in ((.062, source), (.027, TEXTES[langue]["signature"])):
-        fig.text(.97, y, t, ha="right", fontsize=15, fontweight="bold", color=NOIR)
+    fig.text(.97, .062, source, ha="right", fontsize=15, fontweight="bold", color=NOIR)
+    signer(fig, .97, .027, TEXTES[langue]["signature"], ha="right", fontsize=15, fontweight="bold", color=NOIR)
     return fig, ax
 
 
