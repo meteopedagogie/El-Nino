@@ -16415,7 +16415,7 @@ date,statut,sst_nino12,sst_tropiques_ref,anom_zone,anom_tropiques,anom_relative
 2026-12-09,definitif,28.9847,28.5214,6.4536,,
 2026-12-10,definitif,29.0602,28.5073,6.4696,,
 2026-12-11,definitif,28.9634,28.4996,6.3218,,
-2026-12-12,definitif,28.8672,28.4791,6.1868,,
+2026-12-12,definitif,28.8672,28.4791,6.1869,,
 2026-12-13,definitif,28.8093,28.4699,6.0933,,
 2026-12-14,definitif,28.7632,28.4582,6.0098,,
 2026-12-15,provisoire,29.1251,28.4608,6.3234,,
@@ -16433,3 +16433,4 @@ date,statut,sst_nino12,sst_tropiques_ref,anom_zone,anom_tropiques,anom_relative
 2026-12-27,provisoire,28.7659,28.4515,5.3531,,
 2026-12-28,provisoire,28.8688,28.4812,5.4035,,
 2026-12-29,provisoire,28.8555,28.4977,5.3438,,
+2026-12-30,provisoire,28.8391,28.5069,5.2759,,
